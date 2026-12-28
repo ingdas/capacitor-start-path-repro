@@ -1,0 +1,24 @@
+<!doctype html>
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<h1>This is /boot/index.html (appStartPath)</h1>
+<p id="bundle"></p>
+<button id="install">Install update</button>
+<script>
+  const { Filesystem, WebView } = Capacitor.Plugins;
+  const directory = 'LIBRARY';
+  const folder = 'NoCloud/ionic_built_snapshots/update-1';
+
+  WebView.getServerBasePath().then(({ path }) => (bundle.textContent = path));
+
+  // What live update plugins do: store a copy of the web app and make it the one to start with
+  install.onclick = async () => {
+    for (const page of ['index.html', 'boot/index.html']) {
+      const data = await (await fetch('/' + page)).text();
+      await Filesystem.writeFile({ directory, path: `${folder}/${page}`, data, encoding: 'utf8', recursive: true });
+    }
+    const { uri } = await Filesystem.getUri({ directory, path: folder });
+    // Not awaited: the first call navigates this page away
+    WebView.setServerBasePath({ path: decodeURI(uri.replace('file://', '')) });
+    WebView.persistServerBasePath();
+  };
+</script>

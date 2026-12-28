@@ -1,0 +1,6 @@
+{
+  "appId": "com.example.startpathrepro",
+  "appName": "StartPathRepro",
+  "webDir": "www",
+  "server": { "appStartPath": "/boot/index.html" }
+}
